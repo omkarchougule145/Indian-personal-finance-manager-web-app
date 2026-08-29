@@ -1,0 +1,183 @@
+# 💸 Indian Personal Finance Manager
+
+A simple, jargon-free personal finance manager built specifically for Indian
+users — everything is in ₹ (INR), with proper lakh/crore formatting, and the
+app runs **entirely on your own computer**. No cloud account, no bank
+linking, no data leaving your machine.
+
+---
+
+## ✨ What it does
+
+- **Income** — track salary, freelance, business, rental, interest, or other income (recurring or one-time)
+- **Loans & Dues** — home/car/personal/education loans with automatic EMI calculation and a full amortization schedule, plus simple dues like credit card bills and utility bills with due dates
+- **Savings** — goal-based savings tracker with progress bars (e.g. "Emergency Fund: 62% there")
+- **Mutual Funds** — track SIP/lump-sum investments per fund, invested vs current value, gain/loss %
+- **Dashboard** — net worth, income vs spending, loan burden %, savings progress, MF value, upcoming EMI/bill reminders, and auto-generated tips
+- **Expenses & Budgets** — log day-to-day expenses and set monthly budgets per category, with overspend alerts
+- **Export & Backup** — download your data as JSON (full backup), Excel report, PDF summary, or per-table CSV
+- **Dark/Light mode**
+- **Quick Add (+) button** — add income/loan/saving/MF/expense in just 2 taps, from anywhere in the app
+- **PIN lock** — a simple 4-digit PIN keeps the app private on shared computers (local only, not cloud auth)
+
+---
+
+## 🧰 Tech Stack
+
+| Layer     | Technology                                    |
+|-----------|------------------------------------------------|
+| Backend   | Python 3.12, FastAPI, SQLAlchemy, SQLite       |
+| Package manager (backend) | [`uv`](https://docs.astral.sh/uv/)          |
+| Frontend  | React (Vite), Recharts, Axios, React Router    |
+| Database  | SQLite (single local file: `backend/finance.db`) |
+
+---
+
+## 🚀 Getting Started (for non-technical users)
+
+You'll need two free tools installed once:
+
+1. **uv** — Python package manager. Install from: https://docs.astral.sh/uv/getting-started/installation/
+2. **Node.js** (which includes npm) — https://nodejs.org (choose the "LTS" version)
+
+Once those are installed:
+
+### Option A — One command (easiest)
+
+Open a terminal in this folder and run:
+
+```bash
+./run.sh
+```
+
+This will set up everything and start both the backend and frontend. Then
+open your browser to **http://localhost:5173** and you're in!
+
+> On Windows, use Git Bash or WSL to run `run.sh`, or follow "Option B" below.
+
+### Option B — Manual (two terminals)
+
+**Terminal 1 — Backend:**
+```bash
+cd backend
+uv sync
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+**Terminal 2 — Frontend:**
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Then open **http://localhost:5173** in your browser.
+
+---
+
+## 📖 How to use the app (non-tech guide)
+
+1. **First time:** you'll be asked to create a 4-digit PIN. This just locks
+   the app on your computer — write it down somewhere safe, there is no
+   "forgot password" email since there's no cloud account!
+2. **Dashboard:** your home screen — a quick snapshot of your whole financial
+   picture. Numbers are shown in Indian style (₹1,00,000 = ₹1 lakh).
+3. **Add your income:** go to the **Income** tab and tap **+ Add Income**.
+4. **Add loans/dues:** go to **Loans & Dues** — pick "Loan" if it has an EMI
+   (home/car/personal/education), or "Simple Due" for things like a credit
+   card bill. Loans automatically calculate your EMI for you!
+5. **Set savings goals:** go to **Savings**, tap **+ Add Goal**, and track
+   progress as you deposit money toward it.
+6. **Track mutual funds:** go to **Mutual Funds**, add each fund, log your
+   SIP/lump-sum investments, and update the current value whenever you check
+   your fund's app (monthly is fine).
+7. **Log expenses & set budgets:** go to **Expenses & Budget** to log daily
+   spends and set monthly limits per category — you'll get an "Overspent!"
+   flag if you go over.
+8. **Quick Add (+):** the round blue **+** button (bottom-right) lets you add
+   any of the above in just 2 taps, from any screen.
+9. **Back up your data:** go to **Settings → Export & Backup** anytime to
+   download a full JSON backup, an Excel report, or a PDF summary. Do this
+   regularly — since everything is local, backing up protects you if your
+   computer has issues.
+
+---
+
+## 🗂️ Project Structure
+
+```
+indian-personal-finance-manager/
+├── backend/
+│   ├── app/
+│   │   ├── main.py            # FastAPI app entry point
+│   │   ├── database.py        # SQLite/SQLAlchemy setup
+│   │   ├── models.py          # Database tables
+│   │   ├── schemas.py         # Request/response validation
+│   │   ├── routers/           # One file per feature (income, loans, etc.)
+│   │   └── utils/
+│   │       ├── emi.py         # EMI + amortization schedule calculator
+│   │       └── formatting.py  # ₹ lakh/crore formatting for reports
+│   ├── pyproject.toml
+│   └── uv.lock                # generated by `uv sync`
+├── frontend/
+│   └── src/
+│       ├── pages/              # Dashboard, Income, LoansDues, Savings, MutualFunds, Expenses, Settings
+│       ├── components/         # Sidebar, Modal, StatCard, QuickAddButton, PinLogin
+│       └── utils/               # api.js (Axios client), format.js (₹ formatting)
+├── run.sh
+├── .gitignore
+└── README.md
+```
+
+## 🗄️ Database Tables
+
+`users`, `income`, `loans_dues`, `loan_payments`, `savings_goals`,
+`savings_transactions`, `mutual_funds`, `mf_transactions`, `budgets`,
+`expenses` — all in a single SQLite file at `backend/finance.db`, created
+automatically the first time you run the backend.
+
+---
+
+## 🧑‍💻 Extending the app (for developers)
+
+The code is organized simply and commented throughout so it's easy to hand
+to a coding assistant (e.g. Codex, Claude Code) for further work:
+
+- Add a new API endpoint → create/edit a file in `backend/app/routers/`
+- Add a new database field → edit `backend/app/models.py` and
+  `backend/app/schemas.py` (SQLite will need the `finance.db` file deleted
+  or a migration tool like Alembic added for schema changes)
+- Add a new page → create a file in `frontend/src/pages/` and register the
+  route in `frontend/src/App.jsx` + a link in `frontend/src/components/Sidebar.jsx`
+- The EMI/amortization math lives in `backend/app/utils/emi.py` — pure
+  functions, easy to unit test
+- Interactive API docs (Swagger UI) are always available at
+  **http://localhost:8000/docs** while the backend is running — a great way
+  to explore or test the API directly
+
+---
+
+## 🔒 Privacy & Security Notes
+
+- All data is stored **locally** in `backend/finance.db` — nothing is sent
+  to any external server.
+- The PIN is hashed before storage but this is a **local convenience lock**,
+  not bank-grade security. Don't expose this app to the public internet.
+- Regularly export a backup (Settings → Export & Backup) in case your
+  computer is lost, damaged, or reformatted.
+
+---
+
+## ❓ Troubleshooting
+
+- **"Command not found: uv"** → install uv from the link above, then restart
+  your terminal.
+- **Frontend shows "Network Error" / can't reach backend** → make sure the
+  backend terminal is still running and shows `http://localhost:8000`.
+- **Forgot your PIN** → go to `http://localhost:8000/docs`, find
+  `POST /api/auth/reset`, click "Try it out" → "Execute". This clears the
+  PIN only — your financial data is untouched. Then refresh the app to set
+  a new PIN.
+- **Want to start completely fresh** → stop the backend, delete
+  `backend/finance.db`, and restart it — a brand-new empty database will be
+  created.
